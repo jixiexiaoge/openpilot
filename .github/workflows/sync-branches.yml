@@ -49,9 +49,19 @@ jobs:
             prev=$(git rev-parse --verify -q "refs/remotes/origin/$branch" || true)
             [[ $prev != $(git rev-parse "$ref") ]] || continue
             echo "Sync $branch"
-            git lfs fetch source "$ref"
+            if ! git lfs fetch source "$ref" 2>&1 | tee fetch.log; then
+              oid=a086d5249fc308bb73993d1e64630c669d4c7df5bde85f42ad61902543648525
+              grep -Fq "[$oid] Object does not exist on the server: [404]" fetch.log || exit 1
+              if ! git lfs fetch origin "$ref"; then
+                curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o fixture.onnx https://github.com/happymaj11r/openpilot-models/releases/download/big-remove-avgpool-a086d524/big_driving_supercombo.onnx
+                echo "$oid  fixture.onnx" | sha256sum --check
+                git lfs clean < fixture.onnx > /dev/null
+              fi
+              git lfs fetch source "$ref"
+            fi
             git lfs push origin "$ref"
             git push --force-with-lease="refs/heads/$branch:$prev" origin "$ref:refs/heads/$branch"
           done < <(git for-each-ref --format='%(refname)' refs/remotes/source/)
           git push origin 'refs/tags/*:refs/tags/*'
           git ls-remote --heads origin
+
