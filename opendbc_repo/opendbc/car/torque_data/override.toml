@@ -1,5 +1,7 @@
 legend = ["LAT_ACCEL_FACTOR", "MAX_LAT_ACCEL_MEASURED", "FRICTION"]
 ### angle control
+"LEAPMOTOR_B10" = [nan, 2.0, nan]
+
 # Nissan appears to have torque
 "NISSAN_XTRAIL" = [nan, 1.5, nan]
 "NISSAN_ALTIMA" = [nan, 1.5, nan]

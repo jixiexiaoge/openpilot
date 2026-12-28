@@ -16,6 +16,7 @@ from opendbc.car.volkswagen.mlbcan import volkswagen_mlb_checksum
 from opendbc.car.volkswagen.mqbcan import volkswagen_mqb_meb_checksum, volkswagen_mqb_meb_gen2_checksum, xor_checksum
 from opendbc.car.tesla.teslacan import tesla_checksum
 from opendbc.car.body.bodycan import body_checksum
+from opendbc.car.leapmotor.checksum import leapmotor_checksum
 from opendbc.car.psa.psacan import psa_checksum
 
 
@@ -35,6 +36,7 @@ class SignalType:
   PSA_CHECKSUM = 12
   VOLKSWAGEN_MLB_CHECKSUM = 13
   PEDAL_INTERCEPTOR_CHECKSUM = 14
+  LEAPMOTOR_CHECKSUM = 15
 
 
 @dataclass
@@ -209,6 +211,8 @@ def get_checksum_state(dbc_name: str) -> ChecksumState | None:
     return ChecksumState(8, -1, 7, -1, False, SignalType.FCA_GIORGIO_CHECKSUM, fca_giorgio_checksum)
   elif dbc_name.startswith("comma_body"):
     return ChecksumState(8, 4, 7, 3, False, SignalType.BODY_CHECKSUM, body_checksum)
+  elif dbc_name == "leapmotor_b10":
+    return ChecksumState(8, 4, 0, 0, True, SignalType.LEAPMOTOR_CHECKSUM, leapmotor_checksum)
   elif dbc_name.startswith("tesla_model3_party"):
     return ChecksumState(8, -1, 0, -1, True, SignalType.TESLA_CHECKSUM, tesla_checksum, tesla_setup_signal)
   elif dbc_name.startswith("psa_"):
